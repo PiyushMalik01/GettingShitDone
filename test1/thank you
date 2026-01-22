@@ -1,0 +1,93 @@
+# Plan for Building the Industrial Operations App
+
+This plan outlines the steps to build the Flutter application as described in the project brief.
+
+## Part 1: Project Setup and Foundation
+
+### Step 1: Create the Project Folder Structure
+
+Create the following folder structure inside the `lib` directory:
+
+```
+lib/
+├── src/
+│   ├── app.dart              # Main app widget, theme, and root configuration
+│   ├── core/                 # Core utilities and services
+│   │   ├── config/           # App-wide configuration
+│   │   ├── di/               # Dependency injection setup
+│   │   ├── navigation/       # Routing and navigation logic
+│   │   └── services/         # Cross-cutting services (e.g., logging, permissions)
+│   ├── data/                 # Data layer
+│   │   ├── datasources/      # Abstract data sources (local and remote)
+│   │   ├── models/           # Data transfer objects (DTOs)
+│   │   └── repositories/     # Concrete repository implementations
+│   ├── domain/               # Domain layer
+│   │   ├── entities/         # Core business objects
+│   │   ├── repositories/     # Abstract repository interfaces
+│   │   └── usecases/         # Business logic and use cases
+│   └── presentation/         # UI layer
+│       ├── common/           # Shared widgets, themes, and styles
+│       ├── features/         # Feature-based modules
+│       │   ├── auth/         # Authentication feature
+│       │   ├── dashboard/    # Dashboard feature
+│       │   └── data_entry/   # Data entry feature (orders, expenses, etc.)
+│       └── state/            # State management (e.g., providers, blocs)
+└── main.dart                 # App entry point
+```
+
+### Step 2: Set Up App Architecture
+
+*   **State Management:** Use `flutter_bloc` for state management. Create a `Bloc` or `Cubit` for each feature that requires state.
+*   **Dependency Injection:** Use the `get_it` package for dependency injection. Set up a service locator to provide instances of repositories, use cases, and blocs.
+*   **Navigation:** Use the `go_router` package for navigation. It supports deep linking and declarative routing.
+
+### Step 3: Implement Role-Based Routing
+
+*   Define user roles (e.g., `Owner`, `Staff`) as an `enum`.
+*   Create a `Router` that checks the user's role before navigating to a route.
+*   Use a `redirect` in `go_router` to handle authorization. If a user tries to access a route they are not authorized for, redirect them to an appropriate page (e.g., the dashboard or a "not authorized" page).
+
+## Part 2: Core UI/UX Implementation
+
+### Step 4: Build the Dashboard UI
+
+*   Create a `DashboardScreen` widget.
+*   The layout should have three main components:
+    1.  **Ask Input:** A text field at the top for the user to ask questions.
+    2.  **Suggested Questions:** A list of tappable suggested questions below the input field.
+    3.  **Answers:** A scrollable view to display the answers to the questions.
+*   The UI should be clean and simple, focusing on the question-and-answer interaction.
+
+### Step 5: Implement Data Entry Forms
+
+*   Create reusable form widgets for data entry (orders, expenses, stock).
+*   Use `flutter_bloc` to manage the state of the forms.
+*   Implement validation for form fields.
+*   On form submission, the form data should be passed to a `Bloc` or `Cubit`, which will then call the appropriate use case from the domain layer.
+
+## Part 3: Data and Backend Integration
+
+### Step 6: Define the Data Layer and Repository Pattern
+
+*   In the `domain` layer, define abstract `Repository` interfaces for each data type (e.g., `OrdersRepository`, `ExpensesRepository`).
+*   In the `data` layer, create concrete implementations of these repositories.
+*   The repositories will get their data from abstract `DataSource` interfaces (e.g., `LocalDataSource`, `RemoteDataSource`). This will allow you to swap out the backend without changing the domain logic.
+*   For now, you can use mock data sources that return hardcoded data.
+
+### Step 7: Implement Offline Support
+
+*   Use a local database (e.g., `sembast` or `hive`) as the local data source.
+*   The repositories should implement a "read-through" caching strategy:
+    1.  First, try to fetch data from the remote data source.
+    2.  If the remote data source is available, update the local data source with the new data.
+    3.  If the remote data source is not available, return the data from the local data source.
+*   For data entry, save the data to the local data source first. Then, have a mechanism to sync the local data with the remote data source when the app is online.
+
+## Part 4: Finalization and UX Principles
+
+### Step 8: Apply UX Principles
+
+*   **Lightweight and Non-Intrusive:** Keep the UI clean and simple. Avoid unnecessary animations or heavy graphics. The focus should be on speed and efficiency.
+*   **Feedback:** Provide clear feedback to the user for every action (e.g., loading indicators, success messages, error messages).
+*   **Consistency:** Maintain a consistent design and user experience across the app.
+*   **Review:** Once the core features are implemented, review the app against the UX principles and make adjustments as needed.
